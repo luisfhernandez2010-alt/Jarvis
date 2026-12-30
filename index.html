@@ -1,1 +1,42 @@
-
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Jarvis</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{margin:0;background:#050510;color:#cfc9ff;font-family:-apple-system;text-align:center}
+#estado{padding-top:50px;letter-spacing:3px;font-size:13px}
+canvas{display:block;margin:0 auto;max-width:92vw;height:auto}
+#texto{max-width:600px;margin:0 auto;font-size:18px;min-height:55px;padding:0 20px}
+#fila{display:flex;gap:8px;justify-content:center;padding:10px}
+input{flex:1;max-width:380px;padding:13px;border-radius:25px;border:1px solid #7a6cff;background:#14102e;color:white;font-size:16px}
+button{background:#2a2160;color:white;border:1px solid #7a6cff;padding:13px 20px;border-radius:25px;font-size:16px}
+</style></head><body>
+<div id="estado">● JARVIS</div>
+<canvas id="orbe" width="560" height="560"></canvas>
+<div id="texto">A sus ordenes, senor.</div>
+<div id="fila"><input id="entrada" placeholder="Escribeme, senor"><button id="enviar">Enviar</button></div>
+<script>
+const c=document.getElementById('orbe'),x=c.getContext('2d');
+let estado='idle',t=0;const puntos=[];
+for(let i=0;i<3500;i++)puntos.push({a:Math.random()*6.283,b:Math.acos(2*Math.random()-1)});
+function dibujar(){t+=0.008;x.clearRect(0,0,560,560);
+const f=estado=='hablando'?22+Math.sin(t*9)*14:estado=='pensando'?16:6;
+for(const p of puntos){const r=185+Math.sin(p.a*4+t*3)*f*0.35+Math.sin(p.b*5-t*2)*f*0.3;
+const px=280+Math.sin(p.b)*Math.cos(p.a+t)*r,py=280+Math.cos(p.b)*r*0.96;
+const z=(Math.sin(p.b)*Math.sin(p.a+t)+1)/2;
+x.fillStyle=`rgba(190,180,255,${0.15+z*0.75})`;x.fillRect(px,py,1.7,1.7);}
+requestAnimationFrame(dibujar);}dibujar();
+function hablar(resp){estado='hablando';document.getElementById('estado').textContent='● HABLANDO';
+document.getElementById('texto').textContent='Jarvis: '+resp;
+const v=new SpeechSynthesisUtterance(resp);v.lang='es-MX';
+v.onend=()=>{estado='idle';document.getElementById('estado').textContent='● JARVIS';};
+speechSynthesis.speak(v);}
+document.getElementById('enviar').onclick=()=>{
+const dicho=document.getElementById('entrada').value.trim();if(!dicho)return;
+estado='pensando';document.getElementById('estado').textContent='● PENSANDO';
+document.getElementById('texto').textContent='Tu: '+dicho;
+setTimeout(()=>hablar('Te escuche, senor. Dijiste: '+dicho),900);};
+</script></body></html>
